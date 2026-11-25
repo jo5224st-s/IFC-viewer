@@ -6,6 +6,11 @@ print(sys.path)
 
 from xeopy import *
 import random
+from plan_metadata import add_plan_metadata
+from plan_layers import add_plan_layers
+
+#from plan_colors import add_plan_colors
+#from selection_info import add_selection_info
 
 content = []  # Starting a content for the file
 
@@ -22,11 +27,18 @@ path = input().split(",") # Creates a list of IFC files
 for i in range(len(path)): # Runs SceneModelLoading once for each file
     content.append(SceneModelLoading(path=path[i], variable_name = "sceneModel" +str(i+1), loader_variable_name="ifcLoader"))
 
+    if path[i] == "models/Detaljplan 2013-01783.ifc":
+        add_plan_metadata(content, "sceneModel" + str(i + 1)) #hämtar information från IFC filen ang bestämmelser
+
+# Lägg till detaljplanens interaktivitet, olika python filer som adderar JS kod till content
+add_plan_layers(content) #skapa lagerpanel där man kan trycka av och på bestämmelser
+#add_plan_colors(content) #skapar style och färger på olika bestämmelser
+#add_selection_info(content) #markerar valda bestämmelser + skapar panelen som visar information om objekekt
+
 content.append(End())  # WebIFCLoaderPlugin needs this IFC API initiation to end
 
 # Creating a file
-
-xeokit = Xeokit(content=content, file_path="ifc_viewer.html")
+xeokit = Xeokit(content=content, file_path="ifc_viewer2.html")
 xeokit.create_and_save()
 
 # Press the green button in the gutter to run the script.
