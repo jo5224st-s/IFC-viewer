@@ -24,14 +24,13 @@ content.append(WebIFCLoaderPlugin(variable_name="ifcLoader"))  # Creating WebIFC
 print("Choose IFC file(s) to visualize (separate with comma if multiple files):")
 path = input().split(",") # Creates a list of IFC files
 
-for i in range(len(path)): # Runs SceneModelLoading once for each file
+for i in range(len(path)): # Runs SceneModelLoading once for each file, adds the possibility to view several files
     content.append(SceneModelLoading(path=path[i], variable_name = "sceneModel" +str(i+1), loader_variable_name="ifcLoader"))
 
-    if path[i] == "models/Detaljplan 2013-01783.ifc":
+    if path[i] == "models/Detaljplan 2013-01783.ifc": #will only change/modify this file
         add_plan_metadata(content, "sceneModel" + str(i + 1)) #hämtar information från IFC filen ang bestämmelser
-
+        add_plan_layers(content, "sceneModel" + str(i + 1))  # skapa lagerpanel där man kan trycka av och på bestämmelser
 # Lägg till detaljplanens interaktivitet, olika python filer som adderar JS kod till content
-add_plan_layers(content) #skapa lagerpanel där man kan trycka av och på bestämmelser
 #add_plan_colors(content) #skapar style och färger på olika bestämmelser
 #add_selection_info(content) #markerar valda bestämmelser + skapar panelen som visar information om objekekt
 
