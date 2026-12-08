@@ -4,12 +4,23 @@ class PlanLayers:
 
     def __str__(self):
         javascript = f"""
-        //Skapa nytt HTML element (panel)
+        //Skapa nytt HTML element (panelContainer)
+        const parent = document.body;
+
+        //Skapa "collapsible" knapp
+        const collapseButton = document.createElement("button");   //expanderar panel
+        collapseButton.id = "collapseButton";
+       
+        const iconCollapseButton = document.createElement("i");
+        iconCollapseButton.className = "fa fa-info";            
+        collapseButton.appendChild(iconCollapseButton);
+       
+        parent.appendChild(collapseButton);
+        
         const panel = document.createElement("div"); //Infoga div-taggar
         panel.id = "panel";
-        const parent = document.body;
         parent.appendChild(panel);
-        
+ 
         //Skapa "subdiv" för knappar och titel
         const panelHeader = document.createElement("div");
         panelHeader.id = "panelHeader";
@@ -21,97 +32,299 @@ class PlanLayers:
         title.appendChild(titleContent);
         panelHeader.appendChild(title);
         
-        //Skapa "collapsible" knapp
-        const collapseButton = document.createElement("button");
-        collapseButton.id = "collapseButton";
-        const btnContent = document.createTextNode("+");
-        collapseButton.appendChild(btnContent);
-        panelHeader.appendChild(collapseButton);
+        const collapseButton2 = document.createElement("button");
+        collapseButton2.id = "collapseButton2";
+        const collapseButton2Icon = document.createElement("i");
+        collapseButton2Icon.className = "fa fa-caret-square-o-left";
+        collapseButton2.appendChild(collapseButton2Icon);  //collapse side
+        panelHeader.appendChild(collapseButton2);
         
         //skapa "subdiv" för innehåll
         const panelContent = document.createElement("div");
         panelContent.id = "panelContent";
-        panel.appendChild(panelContent);
+        panel.appendChild(panelContent); 
         
-        //skapa "subdiv" för kategorierna
-        const categoryContainer1 = document.createElement("div");
-        const categoryContainer2 = document.createElement("div");
+        {self.sceneModel}.on("loaded", create_categories);
         
-        categoryContainer1.id = "categoryContainer1";
-        categoryContainer2.id = "categoryContainer2";
+        function create_categories() {{
+            var i = 0;
         
-        //Lägg till checkboxes för "överkategorier" 
-        const topCategory1 = document.createElement("input");
-        const topCategory2 = document.createElement("input");
+            for (const planType in viewer.planTypeCategories) {{
+                //skapa container (div-element) för överkategorier
+                const categoryContainer = document.createElement("div");
+                categoryContainer.id = "categoryContainer" + (i+1);
+                categoryContainer.className = "categoryContainer";
+                
+                //skapa rad för överkategorier (pga layout)
+                const topCategory = document.createElement("div");
+                topCategory.className = "topCategory";
+                
+                //skapa checkboxes
+                const checkboxesTop = document.createElement("input");
+                checkboxesTop.type = "checkbox";
+                checkboxesTop.id = planType;
+                checkboxesTop.checked = true;
+                
+                //skapa text för checkbox
+                const checkboxTextTop = document.createTextNode(planType);
+                
+                //skapa knapp som ska vara collapsible
+                const collapseBtnTop = document.createElement("button");
+                collapseBtnTop.id = "collapseBtnTop" + (i+1);
+
+                const collapseBtnTopIcon = document.createElement("i");
+                collapseBtnTopIcon.className = "fa fa-caret-square-o-down";
+                collapseBtnTopIcon.id = "collapseBtnTopIcon"+(i+1);
+                collapseBtnTop.appendChild(collapseBtnTopIcon);
+                
+                const number = i+1; //krävs pga annars får eventlistener nedan fel number
+                //detta pga funktionen inte körs förrän man klickar på knappen, under den tiden hinner 
+                //variabeln i bli 2 (två loopar körs = 0, 1, vid 2 avslutas loopen), vilket gör att då blir number 2+1=3, och någon sådan bottomContainer har vi ej
+                
+                checkboxesTop.addEventListener("click", function() {{
+                    toggleVisibilityTop(planType);
+                }});
+                
+                collapseBtnTop.addEventListener("click", function() {{
+                    toggleCategories(number);
+                }}); //lägger till eventlistener här då knapp är oåtkomlig utanför funktionen create_categories
+                
+                //lägg till element i div-elementet
+                topCategory.appendChild(checkboxesTop);
+                topCategory.appendChild(checkboxTextTop); //måste göra denna ordning för att få rätt layout (efter varandra på rad)
+                topCategory.appendChild(collapseBtnTop);
+                
+                //lägg till i container
+                categoryContainer.appendChild(topCategory);
+                
+                //container för underkategorier
+                const bottomContainer = document.createElement("div");
+                bottomContainer.className = "bottomContainer";
+                bottomContainer.id = "bottomContainer" + (i+1);
+                
+                var j = 0;
+                
+                //gå igenom underkategorier och lägg till 
+                for (var category of viewer.planTypeCategories[planType]) {{
+                    const bottomCategory = document.createElement("div");
+                    bottomCategory.id = "bottomCategory" + (i+1) + "_" + (j+1);
+                    bottomCategory.className = "bottomCategory";
+                    
+                    const checkboxesBottom = document.createElement("input");
+                    checkboxesBottom.type = "checkbox";
+                    checkboxesBottom.id = category;
+                    checkboxesBottom.checked = true; //ifyllda från början
+                    
+                    const boxID = category;
+                    
+                    checkboxesBottom.addEventListener("click", function() {{
+                        toggleVisibilityBottom(boxID, planType);
+                    }});
+                    
+                    const checkboxTextBottom = document.createTextNode(category);
+                    
+                    bottomCategory.appendChild(checkboxesBottom);
+                    bottomCategory.appendChild(checkboxTextBottom);
+                    
+                    bottomContainer.appendChild(bottomCategory);
+                    
+                    j++;
+                }}
+                
+                categoryContainer.appendChild(bottomContainer);
+                panelContent.appendChild(categoryContainer);
+                
+                i++;
+                
+            }}
+            
+        }}
         
-        topCategory1.type = "checkbox";
-        topCategory2.type = "checkbox"; 
+        collapseButton.addEventListener("click", togglePanelOpen);
+        collapseButton2.addEventListener("click", togglePanelClose);
         
-        topCategory1.id = "topCategory1";
-        topCategory2.id = "topCategory2";
+        function togglePanelOpen() {{
+            panel.style.width = "300px"; //öppnar den
+            collapseButton.style.display = "none"; //döljer knappen 
+        }}
         
-        const checkBoxText1 = document.createTextNode("Användningssbestämmelser");
-        const checkBoxText2 = document.createTextNode("Egenskapsbestämmelser");
+        function togglePanelClose() {{
+            panel.style.width = "0px"; //stänger den
+            
+           setTimeout(function() {{
+                collapseButton.style.display = "block";
+            }},500);
+        }}
         
-        checkBoxText1.id = "checkBoxText1";
-        checkBoxText2.id = "checkBoxText2";     
+        function toggleCategories(number) {{
+            const content = document.getElementById("bottomContainer"+number);
+            const icon = document.getElementById("collapseBtnTopIcon"+number);
+            if (content.style.maxHeight) {{ //om öppen ska vi stänga den
+                content.style.maxHeight = null;
+                icon.className = ("fa fa-caret-square-o-down");
+            }} else {{
+                content.style.maxHeight = content.scrollHeight + "px";
+                icon.className ="fa fa-caret-square-o-up";
+            }}
+        }}
         
-        categoryContainer1.appendChild(topCategory1);
-        categoryContainer1.appendChild(checkBoxText1);
+        function toggleVisibilityTop(planType) {{ //sätter av och på element/objekt
+            const button = document.getElementById(planType);
+            
+            for (const category of viewer.planTypeCategories[planType]) {{ //pga array är det for...of
+                const checkboxBottom = document.getElementById(category);
+                const objIDs = viewer.planCategories[category];
+                
+                if (button.checked) {{
+                    checkboxBottom.checked = true;
+                    viewer.scene.setObjectsVisible(objIDs, true);
+                }} else {{
+                    checkboxBottom.checked = false;
+                    viewer.scene.setObjectsVisible(objIDs, false);
+                }}
+            }}
+        }}
         
-        categoryContainer2.appendChild(topCategory2);
-        categoryContainer2.appendChild(checkBoxText2);
-        
-        panelContent.appendChild(categoryContainer1);
-        panelContent.appendChild(categoryContainer2);          
-        
+        function toggleVisibilityBottom(boxID, planType) {{
+            const button = document.getElementById(boxID); //boxID = category
+            const topButton = document.getElementById(planType);
+
+            const objIDs = viewer.planCategories[boxID]; //en array som resultat
+
+            viewer.scene.setObjectsVisible(objIDs, button.checked); //sätter dom synliga/osynliga genom att button.checked varierar
+
+            function check_all(category) {{
+                const checkbox = document.getElementById(category);
+                return checkbox.checked; //returnerar true eller false
+            }}
+
+            const allChecked = viewer.planTypeCategories[planType].every(check_all) //kollar alla checkboxar i arrayen
+
+            topButton.checked = allChecked; //allChecked varierar mellan false och true
+        }}          
         """
+
         return javascript
 
     def get_additional_styles(self):
-        return {"""#panel {
-                    position: fixed;
-                    font-family: Arial, sans-serif;
-                    width: 23%;
-                    left: 20px;
-                    top: 20px;
-                    background-color: white;
-                    padding: 16px;
-                    box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
-                    border-radius: 8px;
-                }
-                
-                #panelHeader {
-                    display: flex;
-                    flex-direction: row;
-                    flex-wrap: nowrap;
-                    justify-content: space-between;
-                }
-                
-                #panelContent {   /*Containers kommer efter varandra på kolumn */
-                    display: flex;
-                    flex-direction: column;
-                }
-                
-                #categoryContainer1,
-                #categoryContainer2 {   /*innehåll i containers kommer efter varandra på rad */
-                    display: flex;
-                    flex-direction: row;
-                    align-items: center;
-                }
-                
-                #checkBoxText1, #checkBoxText2 {
-                    font-size: 15px;
-                    font-weight: bold;
-                }
-                
-                #title {
-                    font-size: 20px;
-                    }
+        return {"""#collapseButton {
+             background-color: DodgerBlue;
+             position: fixed;
+             display: block;
+             left: 15px;
+             top: 15px;
+             height: fit-content;
+             width: fit-content;
+             z-index: 100;
+             padding: 12px 16px; /* Some padding */
+             font-size: 18px; /* Set a font size */
+             border: none; /* Remove borders */
+             border-radius: 8px;
+             color: white; /* White text */
+             cursor:pointer;
+             box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+            }
+            
+            #collapseButton2 {
+                margin-top: 17px;
+            }
+   
+            #collapseButton2, #collapseBtnTop1, #collapseBtnTop2 {
+               height: fit-content;
+               width: fit-content;
+               font-size: 18px;
+               border: none; /* Remove borders */
+               background-color: white;
+               cursor: pointer; /* Mouse pointer on hover */
+           }
+   
+        #panel {
+            width: 0px;
+            font-family: Arial, sans-serif;
+            left: 15px;
+            top: 15px;
+            position: fixed;
+            overflow-x: hidden;
+            transition: 0.5s;
+            background-color: white;
+            box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+            border-radius: 8px;
+        }
+        
+        #panelHeader {
+            display: flex;
+            margin-bottom: 10px;
+            margin-left:16px;
+            margin-right:16px;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            justify-content: space-between;
+        }
+        
+        #panelContent {   /*Containers kommer efter varandra på kolumn */
+            display: flex;
+            margin-left: 15px;
+            margin-right:15px;
+            margin-bottom: 15px;
+            flex-direction: column;
+        }
+        
+        .categoryContainer {
+            display: flex;
+            gap: 3px;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .categoryContainer:nth-child(2) { /*the style is only applied for the second child of categoryContainer = egenskapsbestämmelser */
+            margin-top: 10px;
+        }
+        
+        .topCategory {
+            font-size: 16px;
+            display: flex;
+            font-weight: bold;
+            gap: 5px;
+            flex-direction: row;
+            align-items: center;
+        }
+        
+         .bottomContainer {
+            font-size: 14px;
+            gap: 3px;
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #bottomContainer1, #bottomContainer2 {
+            max-height: 0px;
+            overflow: hidden;
+	        transition: max-height 0.2s ease-out;
+        }
+        
+        .bottomCategory {
+            display: flex;
+            gap: 5px;
+            flex-direction: row;
+            align-items: center;
+        }
+          
+        #title {
+            font-size: 20px;
+            margin-top: 17px;
+            }
                 """}
 
     def get_additional_imports(self):
-        return {}
+        return {"""
+
+    const fontAwesome = document.createElement("link");
+    fontAwesome.rel = "stylesheet";
+    fontAwesome.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css";
+    document.head.appendChild(fontAwesome);
+
+        """}
 
     def get_xeokit_modules_needed(self):
         return set()

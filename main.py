@@ -9,8 +9,8 @@ import random
 from plan_metadata import add_plan_metadata
 from plan_layers import add_plan_layers
 
-#from plan_colors import add_plan_colors
-#from selection_info import add_selection_info
+from plan_symbology import add_plan_symbology
+#from plan_selection import add_plan_selection
 
 content = []  # Starting a content for the file
 
@@ -27,12 +27,12 @@ path = input().split(",") # Creates a list of IFC files
 for i in range(len(path)): # Runs SceneModelLoading once for each file, adds the possibility to view several files
     content.append(SceneModelLoading(path=path[i], variable_name = "sceneModel" +str(i+1), loader_variable_name="ifcLoader"))
 
-    if path[i] == "models/Detaljplan 2013-01783.ifc": #will only change/modify this file
+    # Lägg till detaljplanens interaktivitet, olika python filer som adderar JS kod till content
+    if path[i] == "models/Detaljplan 2013-01783.ifc" or path[i] == "models/Detaljplan 2013-01783_transparent.ifc": #will only change/modify this file
         add_plan_metadata(content, "sceneModel" + str(i + 1)) #hämtar information från IFC filen ang bestämmelser
         add_plan_layers(content, "sceneModel" + str(i + 1))  # skapa lagerpanel där man kan trycka av och på bestämmelser
-# Lägg till detaljplanens interaktivitet, olika python filer som adderar JS kod till content
-#add_plan_colors(content) #skapar style och färger på olika bestämmelser
-#add_selection_info(content) #markerar valda bestämmelser + skapar panelen som visar information om objekekt
+        add_plan_symbology(content, "sceneModel" + str(i+1))  # skapar style och färger på olika bestämmelser
+        #add_plan_selection(content, "sceneModel" + str(i+1)) #markerar valda bestämmelser + skapar panelen som visar information om objekekt
 
 content.append(End())  # WebIFCLoaderPlugin needs this IFC API initiation to end
 

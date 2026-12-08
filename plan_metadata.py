@@ -15,12 +15,15 @@ class PlanMetadata:
 
         function loadPlanMetadata() {{
             const metaObjects = viewer.metaScene.metaObjects; //Hämtar alla metaobjects, ett metaobject representerar ett IFC-objekt
-
-            for (var objID in metaObjects) {{ //går igenom alla nycklar i JS objektet metaObjects
-                if (objID ===  "0Ke7r2XrDC3wBe3G$5M3yu") {{ //Vill ej ha med
+            //metaObjects är ett JS object som innehåller flera andra JS objects
+            console.log(metaObjects);
+            
+            for (var objID in metaObjects) {{ //går igenom alla nycklar i JS objektet metaObjects, vilket är ID:t för varje JS objekt inuti metaObjects
+                if (objID ===  "0Ke7r2XrDC3wBe3G$5M3yu" || objID == "2DQTzOwZz0QR2OX60Pjzut") {{ //Vill ej ha med
                     continue;
                 }}
                 const metaObj = metaObjects[objID]; //Hämtar enskilda metaobject baserat på id
+                //varje sådant objekt är ett eget JS objekt som har egna keys som vi kan loopa genom
 
                 for (const propSet of metaObj.propertySets) {{ //Hämtar propertysets för varje metaobject, for...of går igenom värdena i en itererbar samling, här en array
                 // property set är en samling egenskaper som hör ihop, ett metaobjekt kan ha flera propertysets
@@ -58,13 +61,15 @@ class PlanMetadata:
 
                     viewer.planMetadata[objID] = {{ // objektets ID som nyckel
                         id: objID,
-                        globalId : metaObj.originalSystemId,
                         name: metaObj.name,
                         properties: properties
                     }};
                     
                     var typeCategory = properties["Typ av Planbestämmelse"]; //Hämtar aktuell metaobjekts typ
                     var category = properties["Kategori"]; //Hämtar aktuell metaobjekts kategori
+                    
+                    typeCategory = typeCategory.charAt(0).toUpperCase() + typeCategory.slice(1) + "r"; //gör första bokstaven till versal, resten till gemener
+                    category = category.charAt(0).toUpperCase() + category.slice(1);
                     
                     if (!viewer.planTypeCategories[typeCategory]) {{
                         viewer.planTypeCategories[typeCategory] = [];
