@@ -5,12 +5,14 @@ class PlanMetadata:
     def __str__(self): #returnerar en string representation av PlanMetaData objektet
         javascript = f""" //f-sträng för att kunna använda python-variabler (sceneModel)
         
-        //Skapa JS objekt nedan inuti viewer
+        //Skapa JS objekt nedan inuti viewer, viewer = själva visningsmiljön
         viewer.planMetadata = {{}}; //Tomt JS objekt, Information om varje objekt/planbestämmelse, dubbelklammer pga f-sträng
         viewer.planCategories = {{}}; //Planbestämmelser indelade efter kategorier, för att enkelt kunna visa endast vissa kategorier
         viewer.planTypeCategories = {{}}; //Planbestämmelser indelade efter egenskaps- och användningsbestämmelser
         
-        {self.sceneModel}.on("loaded", loadPlanMetadata); //self refererar till objektet sceneModel som skapas i konstruktorn, och inte parametern
+        {self.sceneModel}.on("loaded", loadPlanMetadata); 
+        //sceneModel är 3D modellen av IFC-filen (men inte själva IFC filen, utan en 3D representation av den)
+        //self refererar till objektet sceneModel som skapas i konstruktorn, och inte parametern
         //när strängen skickas blir {self.sceneModel} till self.sceneModel
 
         function loadPlanMetadata() {{
@@ -40,10 +42,10 @@ class PlanMetadata:
                             var propertyName = prop.name;
 
                             if (prop.name == "VertikalAvgransning") {{ //ändrar namn
-                                propertyName = "Vertikal Avgränsning";
+                                propertyName = "Vertikal avgränsning";
                             }}
                             else if (prop.name == "FeatureTyp") {{
-                                propertyName = "Typ av Planbestämmelse";
+                                propertyName = "Typ av planbestämmelse";
                             }}
                             else if (prop.name == "Anvandningsform") {{
                                 propertyName = "Användningsform";
@@ -65,7 +67,7 @@ class PlanMetadata:
                         properties: properties
                     }};
                     
-                    var typeCategory = properties["Typ av Planbestämmelse"]; //Hämtar aktuell metaobjekts typ
+                    var typeCategory = properties["Typ av planbestämmelse"]; //Hämtar aktuell metaobjekts typ
                     var category = properties["Kategori"]; //Hämtar aktuell metaobjekts kategori
                     
                     typeCategory = typeCategory.charAt(0).toUpperCase() + typeCategory.slice(1) + "r"; //gör första bokstaven till versal, resten till gemener

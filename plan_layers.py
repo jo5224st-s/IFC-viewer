@@ -35,7 +35,7 @@ class PlanLayers:
         const collapseButton2 = document.createElement("button");
         collapseButton2.id = "collapseButton2";
         const collapseButton2Icon = document.createElement("i");
-        collapseButton2Icon.className = "fa fa-caret-square-o-left";
+        collapseButton2Icon.className = "fa fa-angle-left";
         collapseButton2.appendChild(collapseButton2Icon);  //collapse side
         panelHeader.appendChild(collapseButton2);
         
@@ -49,7 +49,7 @@ class PlanLayers:
         function create_categories() {{
             var i = 0;
         
-            for (const planType in viewer.planTypeCategories) {{
+            for (const planType in viewer.planTypeCategories) {{ //går igenom nycklarna i JS objektet planTypeCategories (2st)
                 //skapa container (div-element) för överkategorier
                 const categoryContainer = document.createElement("div");
                 categoryContainer.id = "categoryContainer" + (i+1);
@@ -59,21 +59,28 @@ class PlanLayers:
                 const topCategory = document.createElement("div");
                 topCategory.className = "topCategory";
                 
+                const topRight = document.createElement("div");
+                topRight.className = "topRight";
+                
                 //skapa checkboxes
                 const checkboxesTop = document.createElement("input");
                 checkboxesTop.type = "checkbox";
                 checkboxesTop.id = planType;
                 checkboxesTop.checked = true;
                 
+                topRight.appendChild(checkboxesTop);
+                
                 //skapa text för checkbox
-                const checkboxTextTop = document.createTextNode(planType);
+                const textTop = document.createElement("span"); //span för att kunna koppla till funktion
+                textTop.className = "textTop";
+                textTop.textContent = planType;
                 
                 //skapa knapp som ska vara collapsible
                 const collapseBtnTop = document.createElement("button");
                 collapseBtnTop.id = "collapseBtnTop" + (i+1);
 
                 const collapseBtnTopIcon = document.createElement("i");
-                collapseBtnTopIcon.className = "fa fa-caret-square-o-down";
+                collapseBtnTopIcon.className = "fa fa-angle-right";
                 collapseBtnTopIcon.id = "collapseBtnTopIcon"+(i+1);
                 collapseBtnTop.appendChild(collapseBtnTopIcon);
                 
@@ -89,13 +96,17 @@ class PlanLayers:
                     toggleCategories(number);
                 }}); //lägger till eventlistener här då knapp är oåtkomlig utanför funktionen create_categories
                 
+                textTop.addEventListener("click", function() {{
+                    toggleCategories(number);
+                }});
+                
                 //lägg till element i div-elementet
-                topCategory.appendChild(checkboxesTop);
-                topCategory.appendChild(checkboxTextTop); //måste göra denna ordning för att få rätt layout (efter varandra på rad)
                 topCategory.appendChild(collapseBtnTop);
+                topCategory.appendChild(textTop);
                 
                 //lägg till i container
                 categoryContainer.appendChild(topCategory);
+                categoryContainer.appendChild(topRight);
                 
                 //container för underkategorier
                 const bottomContainer = document.createElement("div");
@@ -121,12 +132,17 @@ class PlanLayers:
                         toggleVisibilityBottom(boxID, planType);
                     }});
                     
-                    const checkboxTextBottom = document.createTextNode(category);
+                    const textBottom = document.createTextNode(category);
+                    
+                    const count = document.createElement("span");
+                    count.className = "count";
+                    count.textContent = viewer.planCategories[category].length;
                     
                     bottomCategory.appendChild(checkboxesBottom);
-                    bottomCategory.appendChild(checkboxTextBottom);
+                    bottomCategory.appendChild(textBottom);
                     
                     bottomContainer.appendChild(bottomCategory);
+                    bottomContainer.appendChild(count);
                     
                     j++;
                 }}
@@ -144,7 +160,7 @@ class PlanLayers:
         collapseButton2.addEventListener("click", togglePanelClose);
         
         function togglePanelOpen() {{
-            panel.style.width = "300px"; //öppnar den
+            panel.style.width = "340px"; //öppnar den
             collapseButton.style.display = "none"; //döljer knappen 
         }}
         
@@ -161,10 +177,10 @@ class PlanLayers:
             const icon = document.getElementById("collapseBtnTopIcon"+number);
             if (content.style.maxHeight) {{ //om öppen ska vi stänga den
                 content.style.maxHeight = null;
-                icon.className = ("fa fa-caret-square-o-down");
+                icon.className = ("fa fa-angle-right");
             }} else {{
                 content.style.maxHeight = content.scrollHeight + "px";
-                icon.className ="fa fa-caret-square-o-up";
+                icon.className ="fa fa-angle-down";
             }}
         }}
         
@@ -225,14 +241,20 @@ class PlanLayers:
              box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
             }
             
+            #collapseButton:hover {
+                background-color: #1870c9;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            }
+            
             #collapseButton2 {
-                margin-top: 17px;
+                margin-top: 13px;
             }
    
             #collapseButton2, #collapseBtnTop1, #collapseBtnTop2 {
                height: fit-content;
                width: fit-content;
-               font-size: 18px;
+               font-size: 20px;
                border: none; /* Remove borders */
                background-color: white;
                cursor: pointer; /* Mouse pointer on hover */
@@ -253,12 +275,17 @@ class PlanLayers:
         
         #panelHeader {
             display: flex;
-            margin-bottom: 10px;
+            margin-bottom: 5px;
             margin-left:16px;
             margin-right:16px;
             flex-direction: row;
             flex-wrap: nowrap;
             justify-content: space-between;
+        }
+        
+        #panelHeader, #panelContent {
+            width: auto;
+            min-width: auto;
         }
         
         #panelContent {   /*Containers kommer efter varandra på kolumn */
@@ -270,17 +297,28 @@ class PlanLayers:
         }
         
         .categoryContainer {
-            display: flex;
-            gap: 3px;
-            flex-direction: column;
-            align-items: flex-start;
+            display: grid; /*för att få element på exakt rätt plats*/
+            grid-template-areas:
+            "topCategory topRight"
+            "bottomContainer bottomContainer";
+            grid-template-columns: 1fr auto; /*första kolumnen tar upp 1 fraction av categoryContainer (det som är kvar efter auto), den andra är så bred som dess innehåll*/
+            align-items: center;
+        }
+        
+        input[type="checkbox"], .textTop {
+            cursor: pointer;
+        }
+        
+        .topRight {
+            grid-area: topRight;
         }
         
         .categoryContainer:nth-child(2) { /*the style is only applied for the second child of categoryContainer = egenskapsbestämmelser */
-            margin-top: 10px;
+            margin-top: 8px;
         }
         
         .topCategory {
+            grid-area: topCategory;
             font-size: 16px;
             display: flex;
             font-weight: bold;
@@ -288,13 +326,18 @@ class PlanLayers:
             flex-direction: row;
             align-items: center;
         }
-        
+
          .bottomContainer {
             font-size: 14px;
-            gap: 3px;
+            grid-area: bottomContainer;
             padding-left: 20px;
-            display: flex;
-            flex-direction: column;
+               
+            display: grid; /*för att få element på exakt rätt plats*/
+            row-gap: 5px;
+            grid-template-areas:
+            "bottomCategory count";
+            grid-template-columns: 1fr auto; /*första kolumnen tar upp 1 fraction av categoryContainer (det som är kvar efter auto), den andra är så bred som dess innehåll*/
+            align-items: center;
         }
         
         #bottomContainer1, #bottomContainer2 {
@@ -305,9 +348,14 @@ class PlanLayers:
         
         .bottomCategory {
             display: flex;
-            gap: 5px;
+            margin: 5px;
             flex-direction: row;
             align-items: center;
+            gap: 5px;
+        }
+        
+        .count {
+           font-style: italic; 
         }
           
         #title {

@@ -23,15 +23,16 @@ class PlanSymbology:
         function createSymbology() {{
             //gå igenom alla objekt/id
             for (const category in viewer.planCategories) {{
-                const color = colors[category];
+                const color = colors[category]; //färg efter kategori
                 
                 const objIDs = viewer.planCategories[category];
                 
                 for (let id of objIDs) {{
                     const metaObj = viewer.planMetadata[id];
                     
-                    if (metaObj) {{
+                    if (metaObj) {{ //om metaobj finns
                         viewer.scene.setObjectsColorized([id], color);
+                        viewer.scene.setObjectsOpacity([id], 0.6);
                     }}
                 }} 
             }}
