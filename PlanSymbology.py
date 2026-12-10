@@ -49,6 +49,3 @@ class PlanSymbology:
 
     def get_xeokit_modules_needed(self):
         return set()
-
-def add_plan_symbology(content, sceneModel):
-    content.append(PlanSymbology(sceneModel))

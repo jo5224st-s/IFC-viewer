@@ -286,6 +286,3 @@ class PlanSelection:
 
     def get_xeokit_modules_needed(self):
             return set()
-
-def add_plan_selection(content, sceneModel):
-        content.append(PlanSelection(sceneModel))

@@ -6,11 +6,11 @@ print(sys.path)
 
 from xeopy import *
 import random
-from plan_metadata import add_plan_metadata
-from plan_layers import add_plan_layers
+from PlanMetadata import PlanMetadata
+from PlanLayers import PlanLayers
 
-from plan_symbology import add_plan_symbology
-from plan_selection import add_plan_selection
+from PlanSymbology import PlanSymbology
+from PlanSelection import PlanSelection
 
 content = []  # Starting a content for the file
 
@@ -32,10 +32,10 @@ for i in range(len(path)): # Runs SceneModelLoading once for each file, adds the
 
     # Lägg till detaljplanens interaktivitet, olika python filer som adderar JS kod till content
     if path[i] == "models/Detaljplan 2013-01783.ifc" or path[i] == "models/Detaljplan 2013-01783_transparent.ifc": #will only change/modify this file
-        add_plan_metadata(content, "sceneModel" + str(i + 1)) #hämtar information från IFC filen ang bestämmelser
-        add_plan_layers(content, "sceneModel" + str(i + 1))  # skapa lagerpanel där man kan trycka av och på bestämmelser
-        add_plan_symbology(content, "sceneModel" + str(i+1))  # skapar style och färger på olika bestämmelser
-        add_plan_selection(content, "sceneModel" + str(i+1)) #markerar valda bestämmelser + skapar panelen som visar information om objekekt
+        content.append(PlanMetadata("sceneModel" + str(i + 1))) #hämtar information från IFC filen ang bestämmelser. PlanMetadata(sceneModel) skapar ett nytt PlanMetaData-objekt. Objektet läggs till i listan content
+        content.append(PlanLayers("sceneModel" + str(i + 1)))  # skapa lagerpanel där man kan trycka av och på bestämmelser
+        content.append(PlanSymbology("sceneModel" + str(i + 1))) # skapar style och färger på olika bestämmelser
+        content.append(PlanSelection("sceneModel" + str(i + 1))) #markerar valda bestämmelser + skapar panelen som visar information om objekekt
 
 content.append(End())  # WebIFCLoaderPlugin needs this IFC API initiation to end
 

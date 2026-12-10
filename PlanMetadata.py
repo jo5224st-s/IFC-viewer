@@ -110,7 +110,3 @@ class PlanMetadata:
 
     def get_xeokit_modules_needed(self):
         return set()
-
-def add_plan_metadata(content, sceneModel):
-    content.append(PlanMetadata(sceneModel)) # PlanMetadata(sceneModel) skapar ett nytt PlanMetaData-objekt
-                                             # Objektet läggs till i listan content

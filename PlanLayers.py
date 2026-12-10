@@ -376,6 +376,3 @@ class PlanLayers:
 
     def get_xeokit_modules_needed(self):
         return set()
-
-def add_plan_layers(content, sceneModel):
-    content.append(PlanLayers(sceneModel))
