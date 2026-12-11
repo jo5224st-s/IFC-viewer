@@ -6,7 +6,7 @@ class PlanSymbology:
         javascript = f"""
         const colors = {{"Bostäder" : [1, 1, 0], //gul
         "Centrum" : [0.647, 0.165, 0.165], //brun
-        "Parkering" : [0.8275, 0.8275, 0.8275], //grå
+        "Parkering" : [0.412, 0.412, 0.412], //grå
         "Stängsel, utfart och annan utgång" : [0.85, 0.35, 0.30], //röd
         "Begränsning av markens utnyttjande" : [0.90, 0.55, 0.20], //orange
         "Höjd på byggnadsverk" : [0.45, 0.55, 0.75], //blå

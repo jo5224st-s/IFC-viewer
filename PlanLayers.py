@@ -10,71 +10,71 @@ class PlanLayers:
         //Skapa "collapsible" knapp
         const collapseButton = document.createElement("button");   //expanderar panel
         collapseButton.id = "collapseButton";
-       
+
         const iconCollapseButton = document.createElement("i");
         iconCollapseButton.className = "fa fa-info";            
         collapseButton.appendChild(iconCollapseButton);
-       
+
         parent.appendChild(collapseButton);
-        
+
         const panel = document.createElement("div"); //Infoga div-taggar
         panel.id = "panel";
         parent.appendChild(panel);
- 
+
         //Skapa "subdiv" för knappar och titel
         const panelHeader = document.createElement("div");
         panelHeader.id = "panelHeader";
         panel.appendChild(panelHeader);
-        
+
         const title = document.createElement("h2");
         title.id = "title";
         const titleContent = document.createTextNode("Planbestämmelser");
         title.appendChild(titleContent);
         panelHeader.appendChild(title);
-        
+
         const collapseButton2 = document.createElement("button");
         collapseButton2.id = "collapseButton2";
         const collapseButton2Icon = document.createElement("i");
         collapseButton2Icon.className = "fa fa-angle-left";
         collapseButton2.appendChild(collapseButton2Icon);  //collapse side
         panelHeader.appendChild(collapseButton2);
-        
+
         //skapa "subdiv" för innehåll
         const panelContent = document.createElement("div");
         panelContent.id = "panelContent";
         panel.appendChild(panelContent); 
-        
+
         {self.sceneModel}.on("loaded", create_categories);
-        
+
         function create_categories() {{
             var i = 0;
-        
+
             for (const planType in viewer.planTypeCategories) {{ //går igenom nycklarna i JS objektet planTypeCategories (2st)
                 //skapa container (div-element) för överkategorier
                 const categoryContainer = document.createElement("div");
                 categoryContainer.id = "categoryContainer" + (i+1);
                 categoryContainer.className = "categoryContainer";
-                
+
                 //skapa rad för överkategorier (pga layout)
                 const topCategory = document.createElement("div");
                 topCategory.className = "topCategory";
-                
+
                 const topRight = document.createElement("div");
                 topRight.className = "topRight";
-                
+
                 //skapa checkboxes
                 const checkboxesTop = document.createElement("input");
                 checkboxesTop.type = "checkbox";
                 checkboxesTop.id = planType;
                 checkboxesTop.checked = true;
-                
+
                 topRight.appendChild(checkboxesTop);
-                
+
                 //skapa text för checkbox
                 const textTop = document.createElement("span"); //span för att kunna koppla till funktion
                 textTop.className = "textTop";
                 textTop.textContent = planType;
-                
+
                 //skapa knapp som ska vara collapsible
                 const collapseBtnTop = document.createElement("button");
                 collapseBtnTop.id = "collapseBtnTop" + (i+1);
@@ -83,96 +83,142 @@ class PlanLayers:
                 collapseBtnTopIcon.className = "fa fa-angle-right";
                 collapseBtnTopIcon.id = "collapseBtnTopIcon"+(i+1);
                 collapseBtnTop.appendChild(collapseBtnTopIcon);
-                
+
                 const number = i+1; //krävs pga annars får eventlistener nedan fel number
                 //detta pga funktionen inte körs förrän man klickar på knappen, under den tiden hinner 
                 //variabeln i bli 2 (två loopar körs = 0, 1, vid 2 avslutas loopen), vilket gör att då blir number 2+1=3, och någon sådan bottomContainer har vi ej
-                
+
                 checkboxesTop.addEventListener("click", function() {{
                     toggleVisibilityTop(planType);
                 }});
-                
+
                 collapseBtnTop.addEventListener("click", function() {{
                     toggleCategories(number);
                 }}); //lägger till eventlistener här då knapp är oåtkomlig utanför funktionen create_categories
-                
+
                 textTop.addEventListener("click", function() {{
                     toggleCategories(number);
                 }});
-                
+
                 //lägg till element i div-elementet
                 topCategory.appendChild(collapseBtnTop);
                 topCategory.appendChild(textTop);
-                
+
                 //lägg till i container
                 categoryContainer.appendChild(topCategory);
                 categoryContainer.appendChild(topRight);
-                
+
                 //container för underkategorier
                 const bottomContainer = document.createElement("div");
                 bottomContainer.className = "bottomContainer";
                 bottomContainer.id = "bottomContainer" + (i+1);
-                
+
                 var j = 0;
-                
+
                 //gå igenom underkategorier och lägg till 
                 for (var category of viewer.planTypeCategories[planType]) {{
                     const bottomCategory = document.createElement("div");
                     bottomCategory.id = "bottomCategory" + (i+1) + "_" + (j+1);
                     bottomCategory.className = "bottomCategory";
-                    
+
                     const checkboxesBottom = document.createElement("input");
                     checkboxesBottom.type = "checkbox";
                     checkboxesBottom.id = category;
                     checkboxesBottom.checked = true; //ifyllda från början
-                    
+
                     const boxID = category;
-                    
+
                     checkboxesBottom.addEventListener("click", function() {{
                         toggleVisibilityBottom(boxID, planType);
                     }});
-                    
-                    const textBottom = document.createTextNode(category);
+
+                    const textBottom = document.createElement("span");
+                    textBottom.className = "textBottom";
+                    textBottom.textContent = category;
+                    textBottom.id = "textBottom" + (i+1) + "_" + (j+1);
                     
                     const count = document.createElement("span");
                     count.className = "count";
                     count.textContent = viewer.planCategories[category].length;
                     
-                    bottomCategory.appendChild(checkboxesBottom);
-                    bottomCategory.appendChild(textBottom);
+                    const bottomHeader = document.createElement("div");  
+                     
+                    bottomHeader.className = "bottomHeader";
+                    bottomHeader.appendChild(checkboxesBottom);
+                    bottomHeader.appendChild(textBottom); 
+                
+                    bottomCategory.appendChild(bottomHeader);
+                    bottomCategory.appendChild(count);
+                    
+                    if (viewer.planCategories[category].length > 1) {{ //endast om det finns mer än 1 planbestämmelser för kategorin
+                        var k = 0;
+                        
+                        const provisionContainer = document.createElement("div");
+                        provisionContainer.className = "provisionContainer";
+                        provisionContainer.id = "provisionContainer" + (i+1) + "_" + (j+1);
+                        
+                        textBottom.classList.add("expandable");
+                        
+                        const idNbr = (i+1) + "_" + (j+1);
+                        
+                        textBottom.addEventListener("click", function() {{
+                            toggleProvision(idNbr, number);
+                        }});
+                        
+                        for (const provisionID of viewer.planCategories[category]) {{
+                            const provisionDiv = document.createElement("div");
+                            provisionDiv.className = "provisionDiv";
+                            
+                            const checkboxesProv = document.createElement("input");
+                            checkboxesProv.type = "checkbox";
+                            checkboxesProv.id = "checkboxesProv" + (j+1) + "_" + (k+1);
+                            checkboxesProv.checked = true;
+                            
+                            const name = viewer.planMetadata[provisionID].name;
+                            const shortName = name.slice(0, 25) + "...";
+                            const textProv = document.createTextNode(shortName);
+                            
+                            provisionDiv.appendChild(checkboxesProv);
+                            provisionDiv.appendChild(textProv);
+                            
+                            provisionContainer.appendChild(provisionDiv);
+                            
+                            k++;  
+                        }}
+                        bottomCategory.appendChild(provisionContainer);
+                    }}
                     
                     bottomContainer.appendChild(bottomCategory);
-                    bottomContainer.appendChild(count);
-                    
+
                     j++;
                 }}
-                
+
                 categoryContainer.appendChild(bottomContainer);
                 panelContent.appendChild(categoryContainer);
-                
+
                 i++;
-                
+
             }}
-            
+
         }}
-        
+
         collapseButton.addEventListener("click", togglePanelOpen);
         collapseButton2.addEventListener("click", togglePanelClose);
-        
+
         function togglePanelOpen() {{
             panel.style.width = "340px"; //öppnar den
             collapseButton.style.display = "none"; //döljer knappen 
         }}
-        
+
         function togglePanelClose() {{
             panel.style.width = "0px"; //stänger den
-            
+
            setTimeout(function() {{
                 collapseButton.style.display = "block";
             }},500);
         }}
-        
-        function toggleCategories(number) {{
+
+        function toggleCategories(number) {{ //fäller in och ut anv- och egensk-bestämmelser
             const content = document.getElementById("bottomContainer"+number);
             const icon = document.getElementById("collapseBtnTopIcon"+number);
             if (content.style.maxHeight) {{ //om öppen ska vi stänga den
@@ -184,13 +230,28 @@ class PlanLayers:
             }}
         }}
         
+        function toggleProvision(idNbr, number) {{ //fäller in och ut separata planbestämmelser
+            const content = document.getElementById("provisionContainer"+idNbr);
+            const bContainer = document.getElementById("bottomContainer" + number);
+            
+            if (content.style.maxHeight) {{
+                content.style.maxHeight = null;
+            }} else {{
+                content.style.maxHeight = content.scrollHeight + "px";
+                bContainer.style.maxHeight = "750px"; //uppdatera så att allting får plats
+            }}
+          
+          
+          
+        }}
+
         function toggleVisibilityTop(planType) {{ //sätter av och på element/objekt
             const button = document.getElementById(planType);
-            
+
             for (const category of viewer.planTypeCategories[planType]) {{ //pga array är det for...of
                 const checkboxBottom = document.getElementById(category);
                 const objIDs = viewer.planCategories[category];
-                
+
                 if (button.checked) {{
                     checkboxBottom.checked = true;
                     viewer.scene.setObjectsVisible(objIDs, true);
@@ -200,8 +261,8 @@ class PlanLayers:
                 }}
             }}
         }}
-        
-        function toggleVisibilityBottom(boxID, planType) {{
+
+        function toggleVisibilityBottom(boxID, planType) {{ //sätter av och på element
             const button = document.getElementById(boxID); //boxID = category
             const topButton = document.getElementById(planType);
 
@@ -217,7 +278,8 @@ class PlanLayers:
             const allChecked = viewer.planTypeCategories[planType].every(check_all) //kollar alla checkboxar i arrayen
 
             topButton.checked = allChecked; //allChecked varierar mellan false och true
-        }}          
+        }} 
+         
         """
 
         return javascript
@@ -240,17 +302,17 @@ class PlanLayers:
              cursor:pointer;
              box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
             }
-            
+
             #collapseButton:hover {
                 background-color: #1870c9;
                 transform: translateY(-2px);
                 box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
             }
-            
+
             #collapseButton2 {
                 margin-top: 13px;
             }
-   
+
             #collapseButton2, #collapseBtnTop1, #collapseBtnTop2 {
                height: fit-content;
                width: fit-content;
@@ -259,7 +321,7 @@ class PlanLayers:
                background-color: white;
                cursor: pointer; /* Mouse pointer on hover */
            }
-   
+
         #panel {
             width: 0px;
             font-family: Arial, sans-serif;
@@ -271,8 +333,9 @@ class PlanLayers:
             background-color: white;
             box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
             border-radius: 8px;
+            max-height: 580px;
         }
-        
+
         #panelHeader {
             display: flex;
             margin-bottom: 5px;
@@ -282,20 +345,21 @@ class PlanLayers:
             flex-wrap: nowrap;
             justify-content: space-between;
         }
-        
+
         #panelHeader, #panelContent {
             width: auto;
             min-width: auto;
         }
-        
+
         #panelContent {   /*Containers kommer efter varandra på kolumn */
             display: flex;
             margin-left: 15px;
             margin-right:15px;
             margin-bottom: 15px;
             flex-direction: column;
+            max-height: auto;
         }
-        
+
         .categoryContainer {
             display: grid; /*för att få element på exakt rätt plats*/
             grid-template-areas:
@@ -304,19 +368,19 @@ class PlanLayers:
             grid-template-columns: 1fr auto; /*första kolumnen tar upp 1 fraction av categoryContainer (det som är kvar efter auto), den andra är så bred som dess innehåll*/
             align-items: center;
         }
-        
+
         input[type="checkbox"], .textTop {
             cursor: pointer;
         }
-        
+
         .topRight {
             grid-area: topRight;
         }
-        
+
         .categoryContainer:nth-child(2) { /*the style is only applied for the second child of categoryContainer = egenskapsbestämmelser */
             margin-top: 8px;
         }
-        
+
         .topCategory {
             grid-area: topCategory;
             font-size: 16px;
@@ -331,33 +395,71 @@ class PlanLayers:
             font-size: 14px;
             grid-area: bottomContainer;
             padding-left: 20px;
-               
-            display: grid; /*för att få element på exakt rätt plats*/
-            row-gap: 5px;
-            grid-template-areas:
-            "bottomCategory count";
-            grid-template-columns: 1fr auto; /*första kolumnen tar upp 1 fraction av categoryContainer (det som är kvar efter auto), den andra är så bred som dess innehåll*/
-            align-items: center;
+
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
         }
-        
+
         #bottomContainer1, #bottomContainer2 {
             max-height: 0px;
             overflow: hidden;
 	        transition: max-height 0.2s ease-out;
         }
-        
+
         .bottomCategory {
+            display: grid;
+            grid-template-areas:
+            "bottomHeader count"
+            "provisionContainer provisionContainer";
+            grid-template-columns: 1fr auto;
+            align-items: center;   
+        }
+        
+        .bottomHeader {
             display: flex;
-            margin: 5px;
             flex-direction: row;
             align-items: center;
             gap: 5px;
+            margin: 5px;
         }
-        
+
         .count {
+            grid-area: count;
            font-style: italic; 
         }
-          
+        
+        .provisionContainer {
+            grid-area: provisionContainer;
+            display: flex;
+            flex-direction: column;
+            height: 80px;
+            overflow-y: auto;
+            max-height: 0px;
+	        transition: max-height 0.2s ease-out;
+        }
+        
+        .provisionDiv {
+            font-style: italic; 
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            margin: 5px;
+            gap: 5px;
+            padding-left: 25px;
+
+        }
+        
+        .textBottom.expandable {
+            cursor: pointer;
+            transition: font-size 0.2s;
+        }
+        
+        .textBottom.expandable:hover {
+            font-size: 13px;
+
+        }
+
         #title {
             font-size: 20px;
             margin-top: 17px;

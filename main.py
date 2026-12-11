@@ -40,7 +40,7 @@ for i in range(len(path)): # Runs SceneModelLoading once for each file, adds the
 content.append(End())  # WebIFCLoaderPlugin needs this IFC API initiation to end
 
 # Creating a file
-xeokit = Xeokit(content=content, file_path="ifc_viewer2.html")
+xeokit = Xeokit(content=content, file_path="ifc_viewer.html")
 xeokit.create_and_save()
 
 # Press the green button in the gutter to run the script.
