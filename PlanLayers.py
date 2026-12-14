@@ -161,7 +161,7 @@ class PlanLayers:
                         
                         const idNbr = (i+1) + "_" + (j+1);
                         
-                        textBottom.addEventListener("click", function() {{
+                        textBottom.addEventListener("click", function() {{ //fälla ut och in lista av separata planbestämmelser
                             toggleProvision(idNbr, number);
                         }});
                         
@@ -171,8 +171,15 @@ class PlanLayers:
                             
                             const checkboxesProv = document.createElement("input");
                             checkboxesProv.type = "checkbox";
-                            checkboxesProv.id = "checkboxesProv" + (j+1) + "_" + (k+1);
+                            checkboxesProv.id = "checkboxProv" + "_" + provisionID;
                             checkboxesProv.checked = true;
+                            
+                            const currentPlanType = planType;
+                            const currentCategory = category;
+                            const provBoxId = checkboxesProv.id;
+                            checkboxesProv.addEventListener("click", function() {{
+                                toggleVisibilityProvisions(provBoxId, provisionID, currentPlanType, currentCategory);
+                            }});
                             
                             const name = viewer.planMetadata[provisionID].name;
                             const shortName = name.slice(0, 25) + "...";
@@ -197,9 +204,7 @@ class PlanLayers:
                 panelContent.appendChild(categoryContainer);
 
                 i++;
-
             }}
-
         }}
 
         collapseButton.addEventListener("click", togglePanelOpen);
@@ -240,25 +245,25 @@ class PlanLayers:
                 content.style.maxHeight = content.scrollHeight + "px";
                 bContainer.style.maxHeight = "750px"; //uppdatera så att allting får plats
             }}
-          
-          
-          
         }}
 
         function toggleVisibilityTop(planType) {{ //sätter av och på element/objekt
             const button = document.getElementById(planType);
+            const typeChecked = button.checked;
 
             for (const category of viewer.planTypeCategories[planType]) {{ //pga array är det for...of
                 const checkboxBottom = document.getElementById(category);
                 const objIDs = viewer.planCategories[category];
-
-                if (button.checked) {{
-                    checkboxBottom.checked = true;
-                    viewer.scene.setObjectsVisible(objIDs, true);
-                }} else {{
-                    checkboxBottom.checked = false;
-                    viewer.scene.setObjectsVisible(objIDs, false);
-                }}
+                
+                checkboxBottom.checked = typeChecked;
+                viewer.scene.setObjectsVisible(objIDs, true);
+                
+                for (const prov of viewer.planCategories[category]) {{
+                    const provCheckbox = document.getElementById("checkboxProv" + "_" + prov);
+                    if (provCheckbox) {{ //vissa är null så måste ha denna check
+                        provCheckbox.checked = typeChecked; //sätts av och på beroende på om egenskaps-/ använd-box är på
+                    }}
+                }}                
             }}
         }}
 
@@ -267,8 +272,15 @@ class PlanLayers:
             const topButton = document.getElementById(planType);
 
             const objIDs = viewer.planCategories[boxID]; //en array som resultat
-
-            viewer.scene.setObjectsVisible(objIDs, button.checked); //sätter dom synliga/osynliga genom att button.checked varierar
+            
+            for (const prov of viewer.planCategories[boxID]) {{
+                const provCheckbox = document.getElementById("checkboxProv" + "_" + prov);
+                const categoryChecked = button.checked;
+                if (provCheckbox) {{ //måste kolla eftersom alla inte har en provCheckbox
+                    viewer.scene.setObjectsVisible(objIDs, categoryChecked);
+                    provCheckbox.checked = categoryChecked; 
+                }}
+            }}
 
             function check_all(category) {{
                 const checkbox = document.getElementById(category);
@@ -278,6 +290,24 @@ class PlanLayers:
             const allChecked = viewer.planTypeCategories[planType].every(check_all) //kollar alla checkboxar i arrayen
 
             topButton.checked = allChecked; //allChecked varierar mellan false och true
+        }}
+        
+        function toggleVisibilityProvisions(provBoxId, provisionID, currentPlanType, currentCategory) {{
+            const checkboxProv = document.getElementById(provBoxId);
+            const checkboxCategory = document.getElementById(currentCategory);
+            const checkboxType = document.getElementById(currentPlanType);
+            
+            viewer.scene.setObjectsVisible([provisionID], checkboxProv.checked);
+            
+            function check_all_provisions(provID) {{
+                const checkbox = document.getElementById("checkboxProv" + "_" + provID);
+                return checkbox.checked; //kollar om box är icheckad, returnerar true eller false
+            }}
+            
+            const allChecked_provisions = viewer.planCategories[currentCategory].every(check_all_provisions); //går igenom varje id 
+            checkboxType.checked = allChecked_provisions; //ser till att egenskaps-/anv-knapp är checkad/ocheckad beroende på om separata planbestämmelser är checkade eller ej
+            checkboxCategory.checked = allChecked_provisions; //ser till att kategoricheckbox varierar mellan kryssad/ej kryssad
+ 
         }} 
          
         """
