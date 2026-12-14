@@ -255,8 +255,8 @@ class PlanLayers:
                 const checkboxBottom = document.getElementById(category);
                 const objIDs = viewer.planCategories[category];
                 
-                checkboxBottom.checked = typeChecked;
-                viewer.scene.setObjectsVisible(objIDs, true);
+                checkboxBottom.checked = typeChecked; //dess status beror på typeChecked status
+                viewer.scene.setObjectsVisible(objIDs, typeChecked);
                 
                 for (const prov of viewer.planCategories[category]) {{
                     const provCheckbox = document.getElementById("checkboxProv" + "_" + prov);
@@ -273,12 +273,13 @@ class PlanLayers:
 
             const objIDs = viewer.planCategories[boxID]; //en array som resultat
             
-            for (const prov of viewer.planCategories[boxID]) {{
+            viewer.scene.setObjectsVisible(objIDs, categoryChecked);
+            
+            for (const prov of objIDs) {{
                 const provCheckbox = document.getElementById("checkboxProv" + "_" + prov);
                 const categoryChecked = button.checked;
                 if (provCheckbox) {{ //måste kolla eftersom alla inte har en provCheckbox
-                    viewer.scene.setObjectsVisible(objIDs, categoryChecked);
-                    provCheckbox.checked = categoryChecked; 
+                    provCheckbox.checked = categoryChecked; //checkboxens status
                 }}
             }}
 
@@ -297,17 +298,24 @@ class PlanLayers:
             const checkboxCategory = document.getElementById(currentCategory);
             const checkboxType = document.getElementById(currentPlanType);
             
-            viewer.scene.setObjectsVisible([provisionID], checkboxProv.checked);
+            viewer.scene.setObjectsVisible([provisionID], checkboxProv.checked); //ser till att enskilda bestämmelsers synlighet kan sättas av och på
             
-            function check_all_provisions(provID) {{
+            function check_all_provisions(provID) {{ //skickar in varje id från planCategories[currentCategory]
                 const checkbox = document.getElementById("checkboxProv" + "_" + provID);
                 return checkbox.checked; //kollar om box är icheckad, returnerar true eller false
             }}
             
+            function check_all_categories(category) {{ //skickar in varje category från planTypeCategories[currentPlanType), dvs går igenom varje
+                const checkbox = document.getElementById(category);
+                return checkbox.checked; //returnerar true eller false
+            }}
+            
             const allChecked_provisions = viewer.planCategories[currentCategory].every(check_all_provisions); //går igenom varje id 
-            checkboxType.checked = allChecked_provisions; //ser till att egenskaps-/anv-knapp är checkad/ocheckad beroende på om separata planbestämmelser är checkade eller ej
             checkboxCategory.checked = allChecked_provisions; //ser till att kategoricheckbox varierar mellan kryssad/ej kryssad
- 
+            //om alla bestämmelser i en kategori är checkade så ska kategoriboxen också vara checkad
+            
+            const allChecked_categories = viewer.planTypeCategories[currentPlanType].every(check_all_categories);
+            checkboxType.checked = allChecked_categories; //om alla kategorier av en viss typ av planbestämmelse (egenskaps/använd) är checkade så ska bestämmelsetypboxen också vara checkad  
         }} 
          
         """
