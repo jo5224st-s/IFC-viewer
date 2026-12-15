@@ -74,14 +74,14 @@ class PlanSelection:
         function getClick() {{
             const input = viewer.scene.input;
 
-            input.on("mouseclicked", function(canvasCoords) {{ //sparar informationen i evt
+            input.on("mouseclicked", function(canvasCoords) {{ //sparar informationen i canvasCoords
                 if (clickedObjs) {{ //om ej undefined (vilket den är från start) eller null
                     viewer.scene.setObjectsHighlighted(clickedObjs, false);
                 }}
 
                 infoPanel.style.display = "none";
 
-                const coordinates = [canvasCoords[0], canvasCoords[1]];
+                const coordinates = [canvasCoords[0], canvasCoords[1]]; //enligt Xeokits dokumentation
 
                 clickedObjs = []; //varje gång man klickar återställs arrayen
 
@@ -100,7 +100,7 @@ class PlanSelection:
 
                     if (objId != "0Ke7r2XrDC3wBe3G$5M3yu") {{ //innehåller info om själva detaljplanen vill ej ha med
                         clickedObjs.push(objId); //hämtar klickade objektID för att sedan kunna hämta information
-                        pickResult.entity.pickable=false;
+                        pickResult.entity.pickable=false; //behövs för att kunna komma åt nästa objekt av överlappande objekt
 
                         console.log(viewer.planMetadata[objId].properties);
 
