@@ -270,14 +270,13 @@ class PlanLayers:
         function toggleVisibilityBottom(boxID, planType) {{ //sätter av och på element
             const button = document.getElementById(boxID); //boxID = category
             const topButton = document.getElementById(planType);
-
+            const categoryChecked = button.checked;
             const objIDs = viewer.planCategories[boxID]; //en array som resultat
             
             viewer.scene.setObjectsVisible(objIDs, categoryChecked);
             
             for (const prov of objIDs) {{
                 const provCheckbox = document.getElementById("checkboxProv" + "_" + prov);
-                const categoryChecked = button.checked;
                 if (provCheckbox) {{ //måste kolla eftersom alla inte har en provCheckbox
                     provCheckbox.checked = categoryChecked; //checkboxens status
                 }}
